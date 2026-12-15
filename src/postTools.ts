@@ -108,6 +108,8 @@ export async function getBlogCollection(currentLocale: Locale): Promise<BlogPost
 		);
 
 	const postList: BlogPostByLocale[] = await Promise.all(Object.values(allPosts)
+		// Posts without a translation for this locale are not listed in it
+		.filter((post) => post.blogPost[currentLocale])
 		// Sort posts by date (newest first)`- use the DEFAULT_LOCALE dates
 		.toSorted(
 			(a, b) =>
