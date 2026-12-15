@@ -1,0 +1,51 @@
+---
+import { getCollection } from "astro:content";
+import Page from "../../layouts/Page.astro";
+import { buildTranslations, locales, type Locale } from "../../i18n";
+import type { date } from "astro:schema";
+import { groupBy } from "../../utils";
+import { getPostUrl } from "../../postTools";
+
+
+export const getStaticPaths = () => locales.map(locale => ({ params: { locale } }))
+
+// Format date as "Month Year"
+function formatDate(date: Date) {
+	return date.toLocaleDateString(Astro.currentLocale, {
+		year: "numeric",
+		month: "long",
+	});
+}
+
+function sortByDateDesc(a: { data: { date: Date } }, b: { data: { date: Date } }) {
+	return b.data.date.getTime() - a.data.date.getTime();
+}
+
+const posts = await getCollection("blog")
+	.then((allPosts) => groupBy(allPosts, (post) => formatDate(post.data.date)));
+	
+
+const t = buildTranslations<["title"]>(
+	{
+		"en": { title: "Archive" },
+		"pt-br": { title: "Histórico" },
+	},
+	Astro.currentLocale!,
+);
+
+const capitalize = (s: string) => s[0].toLocaleUpperCase() + s.substring(1);
+const dates = posts.keys().toArray().toSorted().toReversed();
+const getPosts = (dateString: string) => posts.get(dateString)?.toSorted(sortByDateDesc)
+---
+<Page title={t.title}>
+	<div class="post">
+		{dates.map(dateString => (
+			<Fragment>
+				<h3><small>{capitalize(dateString)}</small></h3>
+				{getPosts(dateString)?.map(post => (
+					<a href={getPostUrl(post, Astro.currentLocale as Locale)}>{post.data.title}</a><br/>
+				))}
+			</Fragment>
+		))}
+	</div>
+</Page>

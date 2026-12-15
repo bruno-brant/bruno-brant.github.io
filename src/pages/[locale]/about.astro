@@ -1,0 +1,45 @@
+---
+import { render } from "astro:content";
+import { buildTranslations, getLocaleFromPath } from "../../i18n";
+import Page from "../../layouts/Page.astro";
+import { getCollection } from "astro:content";
+import type { InferGetStaticParamsType, InferGetStaticPropsType } from "astro";
+
+export async function getStaticPaths() {
+	const pages = await getCollection("about");
+	return pages.map((page) => {
+		const locale = getLocaleFromPath(page.id);
+
+		if (!locale) {
+			throw new Error(
+				`Could not determine locale for about page with id: ${page.id}`,
+			);
+		}
+
+		return {
+			params: { locale },
+			props: { page },
+		};
+	});
+}
+
+export type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+export type Params = InferGetStaticParamsType<typeof getStaticPaths>;
+
+const page = Astro.props.page;
+
+const t = buildTranslations<["title"]>({
+	"en": { title: "About" },
+	"pt-br": { title: "Sobre" },
+}, Astro.currentLocale ?? "en");
+
+if (!page) {
+	throw new Error("Page not found");
+}
+
+const { Content } = await render(page);
+---
+
+<Page title={t.title}>
+	<Content />
+</Page>

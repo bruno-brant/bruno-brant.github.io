@@ -1,0 +1,31 @@
+---
+import Social from './Social.astro';
+
+// Get current year
+const currentYear = new Date().getFullYear();
+
+// Get current locale from Astro.currentLocale or default to 'en'
+const currentLocale = Astro.currentLocale || 'en';
+---
+
+<footer class="footer">
+	<div class="wrapper">
+		<div>
+			© Copyright {currentYear} Bruno Brant.
+			{currentLocale === 'pt' ? (
+				<span>
+					Tema baseado em <a href="https://github.com/essentialenemy/noir/">Noir</a>
+					de <a href="https://essentialenemy.com/">Victor Johnson</a>.
+				</span>
+			) : (
+				<span>
+					Theme based on <a href="https://github.com/essentialenemy/noir/">Noir</a>
+					by <a href="https://essentialenemy.com/">Victor Johnson</a>.
+				</span>
+			)}
+		</div>
+		<div class="social-links">
+			<Social />
+		</div>
+	</div>
+</footer>

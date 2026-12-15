@@ -1,0 +1,76 @@
+---
+import type {
+	GetStaticPathsResult,
+} from "astro";
+import { render } from "astro:content";
+
+import BlogPostLayout from "../../../layouts/BlogPostLayout.astro";
+import { getBlogCollection } from "../../../postTools";
+import { locales } from "../../../i18n";
+import type { CollectionEntry } from "astro:content";
+
+/** Params for blog post pages */
+export interface Params {
+	locale: string;
+	slug: string;
+}
+
+/** Props for blog post pages */
+export type Props = CollectionEntry<"blog"> & {
+
+	// title: string;
+	// date: Date;
+	// categories?: string[];
+	// tags?: string[];
+	// link?: string;
+	// lastModifiedAt?: Date;
+	// content: string;
+	excerptHtml?: string;
+};
+
+// Generate static paths for each blog post in each locale
+export async function getStaticPaths() {
+	const paths = [];
+	for (const locale of locales) {
+		const posts = await getBlogCollection(locale);
+		for (const postByLocale of posts) {
+			const post = postByLocale.blogPost[locale];
+			paths.push({
+				params: { locale, slug: postByLocale.localeNeutralId },
+				props: { ...post },
+			});
+		}
+	}
+
+	return paths satisfies GetStaticPathsResult;
+}
+
+// export type Params = InferGetStaticParamsType<typeof getStaticPaths>;
+// export type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const post: Props = Astro.props;
+
+const { Content } = await render(post);
+
+const posts = await getBlogCollection(Astro.params.locale);
+
+const currentPostIndex = posts.findIndex(
+	(p) => p.localeNeutralId === Astro.params.slug,
+);
+
+const nextPost = currentPostIndex < posts.length - 1 ? posts[currentPostIndex + 1] : null;
+const previousPost = currentPostIndex > 0 ? posts[currentPostIndex - 1] : null;
+const postData = post.data;
+---
+
+<BlogPostLayout
+	title={postData.title}
+	date={postData.date}
+	categories={postData.categories}
+	tags={postData.tags}
+	lastModifiedAt={postData.date}
+	previousPost={previousPost?.blogPost[Astro.params.locale]}
+	nextPost={nextPost?.blogPost[Astro.params.locale]}
+>
+	<Content />
+</BlogPostLayout>

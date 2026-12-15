@@ -1,0 +1,183 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getCollection } from "astro:content";
+import Default from './Default.astro';
+import { getPostUrl, slugify } from "../postTools";
+import type { Locale } from "../i18n";
+
+export interface Props {
+  title: string;
+  date: Date;
+  categories?: string[];
+  tags?: string[];
+  link?: string;
+  lastModifiedAt?: Date;
+  entry?: CollectionEntry<"blog">;
+}
+
+const { 
+  title, 
+  date, 
+  categories = [], 
+  tags = [], 
+  link,
+  lastModifiedAt,
+  entry
+} = Astro.props;
+
+// Get current locale from Astro.currentLocale or default to 'en'
+const currentLocale = Astro.currentLocale || 'en';
+const isDefaultLocale = currentLocale === 'en';
+
+// Base URL setup
+const baseUrl = import.meta.env.BASE_URL || '';
+const prefix = isDefaultLocale ? baseUrl : `${baseUrl}/${currentLocale}`;
+
+// Get all posts for navigation and related posts
+const allPosts = await getCollection("blog");
+
+// Filter posts by current language
+const postsInCurrentLanguage = allPosts.filter(post => {
+  const postLang = post.id.startsWith('en/') ? 'en' : 
+                   post.id.startsWith('pt/') ? 'pt' : 'en';
+  return postLang === currentLocale;
+});
+
+// Sort posts by date
+const sortedPosts = postsInCurrentLanguage.sort((a, b) => 
+  new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
+);
+
+// Find current post index for navigation
+let currentIndex = -1;
+let previousPost: CollectionEntry<"blog"> | null = null;
+let nextPost: CollectionEntry<"blog"> | null = null;
+
+if (entry) {
+  currentIndex = sortedPosts.findIndex(post => post.id === entry.id);
+  if (currentIndex !== -1) {
+    previousPost = sortedPosts[currentIndex - 1] || null;
+    nextPost = sortedPosts[currentIndex + 1] || null;
+  }
+}
+
+// Get related posts (simplified - first 3 posts that aren't the current one)
+const relatedPosts = sortedPosts
+  .filter(post => entry ? post.id !== entry.id : true)
+  .slice(0, 3);
+
+// Format date function (similar to Jekyll's date_to_long_string)
+function formatLongDate(date: Date): string {
+  const options: Intl.DateTimeFormatOptions = {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  };
+  
+  // Add ordinal suffix
+  const day = date.getDate();
+  const suffix = day === 1 || day === 21 || day === 31 ? 'st' :
+                day === 2 || day === 22 ? 'nd' :
+                day === 3 || day === 23 ? 'rd' : 'th';
+  
+  return date.toLocaleDateString('en-US', options).replace(/\d+/, `${day}${suffix}`);
+}
+
+// Translations
+const translations = {
+  en: {
+    previous: "Previous",
+    next: "Next",
+    relatedPosts: "Related Posts"
+  },
+  pt: {
+    previous: "Anterior", 
+    next: "Próximo",
+    relatedPosts: "Posts Relacionados"
+  }
+};
+
+const t = translations[currentLocale as keyof typeof translations] || translations.en;
+---
+
+<Default title={title}>
+  <article class="post">
+    {link ? (
+      <h1 class="post-title">
+        <a href={link}>
+          {title} <span class="link-arrow">&rarr;</span>
+        </a>
+      </h1>
+    ) : (
+      <h1 class="post-title">{title}</h1>
+    )}
+
+    <time datetime={date.toISOString()} class="post-date">
+      {formatLongDate(date)}
+      {categories.length > 0 && (
+        <>
+          {" in "}
+          {categories.map((category, index) => (
+            <Fragment key={category}>
+              <a href={`${prefix}/categories/#${slugify(category)}`}>{category}</a>
+              {index < categories.length - 1 && ", "}
+            </Fragment>
+          ))}
+        </>
+      )}
+      {lastModifiedAt && (
+        <>
+          <br />
+          <i>Last updated on: {formatLongDate(lastModifiedAt)}</i>
+        </>
+      )}
+    </time>
+    
+    {link && <span class="external-link">External Link</span>}
+
+    <slot />
+
+    <br />
+    <div class="tag-list">
+      {tags.map((tag, index) => (
+        <Fragment key={tag}>
+          <a href={`${prefix}/tags/#${slugify(tag)}`}>#{tag}</a>
+          {index < tags.length - 1 && "\u00A0"}
+        </Fragment>
+      ))}
+    </div>
+  </article>
+
+  <div class="PageNavigation">
+    {previousPost && (
+      <a class="prev" href={getPostUrl(previousPost, Astro.currentLocale as Locale)}>
+        ← {t.previous}
+      </a>
+    )}
+    {nextPost && (
+      <a class="next" href={getPostUrl(nextPost, Astro.currentLocale as Locale)}>
+        {t.next} →
+      </a>
+    )}
+  </div>
+
+  {relatedPosts.length > 0 && (
+    <aside class="related">
+      <h3>{t.relatedPosts}</h3>
+      <ul class="related-posts">
+        {relatedPosts.map((post) => (
+          <li key={post.id}>
+            <a href={`${prefix}/blog/${post.id}`}>
+              {post.data.title}
+              <small>
+                <time datetime={post.data.date.toISOString()}>
+                  {formatLongDate(post.data.date)}
+                </time>
+              </small>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  )}
+</Default>

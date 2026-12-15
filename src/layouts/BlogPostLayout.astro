@@ -1,0 +1,152 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getCollection } from "astro:content";
+
+import "../styles/main.scss";
+import BaseLayout from "./BaseLayout.astro";
+import { getPostUrl, slugify } from "../postTools";
+import type { Locale } from "../i18n";
+
+export type Props = CollectionEntry<"blog">["data"] & {
+  categories?: string[];
+  tags?: string[];
+  //link?: string;
+  lastModifiedAt?: Date;
+  previousPost?: CollectionEntry<"blog">;
+  nextPost?: CollectionEntry<"blog">;
+};
+
+const {
+  title,
+  date,
+  categories = [],
+  tags = [],
+  link,
+  lastModifiedAt,
+  previousPost,
+  nextPost,
+} = Astro.props;
+
+const allPosts = await getCollection("blog");
+const currentSlug = Astro.params.slug || "";
+const relatedPosts = allPosts
+  .filter((post) => post.id !== currentSlug)
+  .slice(0, 3);
+
+// Format date function (simplified version of Jekyll's date_to_long_string)
+function formatLongDate(date: Date): string {
+  return date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+function dateToISOString(date: Date | string): string {
+  if (typeof date === "string") {
+    date = new Date(date);
+  }
+
+  return date.toISOString();
+}
+---
+
+<BaseLayout title={title}>
+  <main>
+    <article class="post">
+      {
+        link ? (
+          <h1 class="post-title">
+            <a href={link}>
+              {title} <span class="link-arrow">&rarr;</span>
+            </a>
+          </h1>
+        ) : (
+          <h1 class="post-title">{title}</h1>
+        )
+      }
+
+      <time datetime={dateToISOString(date)} class="post-date">
+        {formatLongDate(date)}
+        {
+          categories.length > 0 && (
+            <>
+              {" in "}
+              {categories.map((category, index) => (
+                <>
+                  <a href={`/categories/#${slugify(category)}`}>{category}</a>
+                  {index < categories.length - 1 && ", "}
+                </>
+              ))}
+            </>
+          )
+        }
+        {
+          lastModifiedAt && (
+            <>
+              <br />
+              <i>Last updated on: {formatLongDate(lastModifiedAt)}</i>
+            </>
+          )
+        }
+      </time>
+
+      {link && <span class="external-link">External Link</span>}
+
+      <div class="content">
+        <slot />
+      </div>
+
+      <br />
+      <div class="tag-list">
+        {
+          tags.map((tag, index) => (
+            <>
+              <a href={`/tags/#${slugify(tag)}`}>#{tag}</a>
+              {index < tags.length - 1 && "\u00A0"}
+            </>
+          ))
+        }
+      </div>
+    </article>
+
+    <div class="PageNavigation">
+      {
+        previousPost && (
+          <a class="prev" href={getPostUrl(previousPost, Astro.currentLocale as Locale)}>
+            ← Previous
+          </a>
+        )
+      }
+      {
+        nextPost && (
+          <a class="next" href={getPostUrl(nextPost, Astro.currentLocale as Locale)}>
+            Next →
+          </a>
+        )
+      }
+    </div>
+
+    {
+      relatedPosts.length > 0 && (
+        <aside class="related">
+          <h3>Related Posts</h3>
+          <ul class="related-posts">
+            {relatedPosts.map((post) => (
+              <li>
+                <a href={`/blog/${post.id}`}>
+                  {post.data.title}
+                  <small>
+                    <time datetime={post.data.date.toISOString()}>
+                      {formatLongDate(post.data.date)}
+                    </time>
+                  </small>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )
+    }
+  </main>
+</BaseLayout>

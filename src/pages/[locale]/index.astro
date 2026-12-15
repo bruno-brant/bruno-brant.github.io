@@ -1,0 +1,49 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import BlogPostExcerpt from "../../components/BlogPostExcerpt.astro";
+
+import { getBlogCollection } from "../../postTools";
+import { isLocale, locales } from "../../i18n";
+
+// Generate static paths for each locale
+export async function getStaticPaths() {
+	return locales.map(locale => ({
+		params: { locale: locale },
+	}));
+}
+
+const currentLocale = Astro.currentLocale ?? "";
+
+if (!isLocale(currentLocale))
+    throw new Error(`Invalid locale: ${currentLocale}`);
+
+const posts = await getBlogCollection(currentLocale);
+---
+
+<BaseLayout title="Home">
+    <div class="posts">
+        {
+            posts.map((postByLocale) => {
+                const post = postByLocale.blogPost[currentLocale];
+                const postData = post.data;
+
+                return (
+                    <BlogPostExcerpt
+                        localeNeutralId={postByLocale.localeNeutralId}
+                        title={postData.title}
+                        date={postData.date}
+                        tags={postData.tags ?? []}
+                        categories={postData.categories ?? []}
+                        excerptHtml={post.excerptHtml ?? ""}
+                    />
+                );
+            })
+        }
+    </div>
+
+    <!-- TODO: Implement proper pagination -->
+    <!-- <div class="PageNavigation">
+    <a class="prev" href="#">← Older</a>
+    <a class="next" href="#">Newer →</a>
+  </div> -->
+</BaseLayout>

@@ -1,0 +1,20 @@
+{
+  "name": "bruno-brant.github.io",
+  "type": "module",
+  "version": "0.0.1",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.7",
+    "@astrojs/rss": "^4.0.12",
+    "@astrojs/sitemap": "^3.6.0",
+    "astro": "^5.15.9",
+    "marked": "^16.2.1",
+    "sass": "^1.92.1",
+    "sharp": "^0.34.3"
+  }
+}

@@ -1,0 +1,111 @@
+@use "variables";
+
+// Body
+
+* {
+  -webkit-box-sizing: border-box;
+  -moz-box-sizing: border-box;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: variables.$root-font-family;
+  font-size: variables.$root-font-size;
+  line-height: variables.$root-line-height;
+
+  @media (min-width: variables.$large-breakpoint) {
+    font-size: variables.$large-font-size;
+  }
+}
+
+body {
+  color: variables.$midnight-text-color;
+  background-color: variables.$midnight-body-bg;
+  -webkit-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+
+  @media (prefers-color-scheme: dark) {
+    color: variables.$midnight-text-color-dark;
+    background-color: variables.$midnight-body-bg-dark;
+  }
+}
+
+// No `:visited` state is required by default (browsers will use `a`)
+a {
+  color: variables.$midnight-accent-light;
+  text-decoration: none;
+
+  @media (prefers-color-scheme: dark) {
+    color: variables.$midnight-accent-dark;
+  }
+
+  &:visited {
+    color: variables.$midnight-weak-accent-light;
+    @media (prefers-color-scheme: dark) {
+      color: variables.$midnight-weak-accent-dark;
+    }
+  }
+
+  // `:focus` is linked to `:hover` for basic accessibility
+  &:hover,
+  &:focus {
+    text-decoration: none;
+    color: variables.$midnight-strong-accent-light;
+
+    @media (prefers-color-scheme: dark) {
+      color: variables.$midnight-strong-accent-dark;
+    }
+  }
+
+  strong {
+    color: inherit;
+  }
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  margin: auto auto 1rem;
+  border-radius: 5px;
+}
+
+table {
+  margin-bottom: 1rem;
+  width: 100%;
+  font-size: 85%;
+  border: 1px solid #d4d4d4;
+  border-collapse: collapse;
+
+  @media (prefers-color-scheme: dark) {
+    border: 1px solid #555555;
+  }
+}
+
+td,
+th {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #d4d4d4;
+
+  @media (prefers-color-scheme: dark) {
+    border: 1px solid #555555;
+  }
+}
+
+th {
+  text-align: left;
+}
+
+tbody tr:nth-child(odd) td,
+tbody tr:nth-child(odd) th {
+  background-color: #eee;
+
+  @media (prefers-color-scheme: dark) {
+    background-color: #2d2d2d;
+  }
+}

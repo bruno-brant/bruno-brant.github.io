@@ -1,0 +1,31 @@
+---
+import { defaultLocale, locales } from "../i18n";
+
+export async function getStaticPaths() {
+	const pages = ["archive", "tags", "categories", "about"]; // Add other static pages as needed
+
+	return pages.map((page) => ({
+		params: { page },
+	}));
+}
+
+const { page: slug } = Astro.params;
+const requestedPath = slug || "index";
+
+const supportedLanguages = locales;
+
+// Redirect to the language-specific version
+const redirectPath = `/${defaultLocale}/${requestedPath === "index" ? "" : requestedPath}`;
+---
+
+<script is:inline define:vars={{ redirectPath, supportedLanguages }}>
+	// Check localStorage for language preference
+	const storedLang = localStorage.getItem("preferredLanguage");
+	if (storedLang && supportedLanguages.includes(storedLang)) {
+		const parts = redirectPath.split("/");
+		parts[1] = storedLang;
+		window.location.href = parts.join("/");
+	} else {
+		window.location.href = redirectPath;
+	}
+</script>

@@ -1,0 +1,24 @@
+---
+import { SOCIAL_LINKS } from '../consts';
+
+// Social media configuration with proper escaping
+const socialPlatforms = [
+	{ name: 'github' as keyof typeof SOCIAL_LINKS, url: `https://github.com/${SOCIAL_LINKS.github}`, icon: 'github' },
+	{ name: 'linkedin' as keyof typeof SOCIAL_LINKS, url: `https://www.linkedin.com/in/${SOCIAL_LINKS.linkedin}`, icon: 'linkedin' },
+	// Add more platforms as needed
+];
+
+const activePlatforms = socialPlatforms.filter(platform => SOCIAL_LINKS[platform.name]);
+---
+
+<ul class="social-media-list">
+	{activePlatforms.map(platform => (
+		<li>
+			<a rel="me" href={platform.url} title={SOCIAL_LINKS[platform.name]}>
+				<svg class="svg-icon grey">
+					<use href={`/minima-social-icons.svg#${platform.icon}`}></use>
+				</svg>
+			</a>
+		</li>
+	))}
+</ul>

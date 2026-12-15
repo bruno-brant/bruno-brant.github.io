@@ -1,0 +1,68 @@
+---
+import { toPaths } from "astro:i18n";
+import { buildTranslations, locales, type Locale } from "../i18n";
+
+if (!Astro.currentLocale) {
+	throw new Error("No current locale set");
+}
+
+const t = buildTranslations<["languageName", "languageSwitch"]>(
+	{
+		en: {
+			languageName: "English",
+			languageSwitch: "read this site in: ",
+		},
+		"pt-br": {
+			languageName: "Português",
+			languageSwitch: "ler esse site em:",
+		},
+	},
+	Astro.currentLocale,
+);
+
+const flagClasses: Record<Locale, string> = {
+	en: "us",
+	"pt-br": "br",
+};
+
+// Remove locale from path
+const pathWithoutLocale = Astro.url.pathname.replace(
+	RegExp(`^/${Astro.currentLocale}`),
+	"",
+);
+---
+
+<script is:inline define:vars={{ pathWithoutLocale, locales }}>
+	document.setPreferredLanguage = function (path, locale) {
+		localStorage.setItem("preferredLanguage", locale);
+		window.location.href = `/${path}${pathWithoutLocale}`;
+	}
+</script>
+
+<div class="language-selector f16">
+	<span class="language-selector-label">{t.languageSwitch}</span>
+	{
+		locales.map((locale, idx) => {
+			const path = toPaths([locale]);
+			return (
+				<>
+					<a
+						onclick={`document.setPreferredLanguage('${path}', '${locale}'); return false;`}
+						href="#"
+					>
+						<img
+							class={`flag ${flagClasses[locale]}`}
+							style={{
+								verticalAlign: "middle",
+								marginBottom: "-0.0em",
+							}}
+							src="/Transparent32x32.png"
+							alt={t.languageName}
+						/>
+					</a>
+					{idx < locales.length - 1 ? " | " : ""}
+				</>
+			);
+		})
+	}
+</div>

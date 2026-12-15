@@ -1,0 +1,162 @@
+---
+import { SITE_TITLE } from "../consts";
+import Head from "../components/Head.astro";
+import Footer from "../components/Footer.astro";
+
+import "../styles/main.scss";
+import LanguageSelector from "../components/LanguageSelector.astro";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { buildTranslations } from "../i18n";
+import { custom } from "astro:schema";
+
+export interface Props {
+  title?: string;
+  description?: string;
+  pageTitle?: string;
+}
+
+const { title = "Home", description, pageTitle } = Astro.props;
+
+const currentLocale = Astro.currentLocale || "en";
+
+const t = buildTranslations<
+  ["tagline", "home", "posts", "tags", "categories", "about", "subscribe"]
+>(
+  {
+    en: {
+      tagline: "a bunch of unsorted thoughts about tech, software, etc.",
+      home: "HOME",
+      posts: "ARCHIVE",
+      tags: "TAGS",
+      categories: "CATEGORIES",
+      about: "ABOUT",
+      subscribe: "SUBSCRIBE",
+    },
+    "pt-br": {
+      tagline: "pensamentos desordenados sobre tecnologia, software, etc.",
+      home: "INÍCIO",
+      posts: "ARQUIVO",
+      tags: "TAGS",
+      categories: "CATEGORIAS",
+      about: "SOBRE",
+      subscribe: "ASSINAR",
+    },
+  },
+  Astro.currentLocale,
+);
+
+// Check if current page is active
+function isActive(pageType: string): boolean {
+  const currentUrl = Astro.url.pathname || "/";
+
+  if (pageType === "home" && ["/", "/en/", "/pt-BR/"].includes(currentUrl)) {
+    return true;
+  }
+
+  // TODO: Do we need an archive?
+  if (pageType === "archive" && currentUrl.includes("/archive")) {
+    return true;
+  }
+
+  if (pageType === "about" && currentUrl.includes("/about")) {
+    return true;
+  }
+  // Add other page checks as needed
+  return false;
+}
+---
+
+<!doctype html>
+<html lang={currentLocale}>
+  <Head
+    title={pageTitle || title}
+    description={description}
+    tagline={t.tagline}
+  />
+
+  <body>
+    <div class="container content">
+      <header class="masthead">
+        <h3 class="masthead-title">
+          <a href={getRelativeLocaleUrl(currentLocale, "/")} title="Home" class="masthead-title-main">
+            {SITE_TITLE}
+          </a>
+          <br />
+          <small>{t.tagline}</small>
+        </h3>
+
+        <!-- Navigation -->
+        <div class="navigation">
+          <ul id="navigation-list">
+            <li class={isActive("home") ? "active" : ""}>
+              <a href={getRelativeLocaleUrl(currentLocale, "/")}>{t.home}</a>
+            </li>
+            <li class={isActive("archive") ? "active" : ""}>
+              <a href={getRelativeLocaleUrl(currentLocale, "/archive/")}
+                >{t.posts}</a
+              >
+            </li>
+            <li>
+              <a href={getRelativeLocaleUrl(currentLocale, "/tags/")}
+                >{t.tags}</a
+              >
+            </li>
+            <li>
+              <a href={getRelativeLocaleUrl(currentLocale, "/categories/")}
+                >{t.categories}</a
+              >
+            </li>
+            <li class={isActive("about") ? "active" : ""}>
+              <a href={getRelativeLocaleUrl(currentLocale, "/about/")}
+                >{t.about}</a
+              >
+            </li>
+            <li id="subscribe">
+              <a href="/rss.xml">
+                <p>{t.subscribe}</p>
+                <svg class="svg-icon grey" style="fill: #f66a0a;">
+                  <use xlink:href="/minima-social-icons.svg#rss"></use>
+                </svg>
+              </a>
+            </li>
+          </ul>
+          <div style="float:right">
+            <a
+              href="javascript:void(0);"
+              class="navigation-icon"
+              onclick="openNavigation()">&#9776;</a
+            >
+          </div>
+        </div>
+
+        <!-- Language selector -->
+        <LanguageSelector />
+      </header>
+
+      <main>
+        <slot />
+      </main>
+
+      <Footer />
+    </div>
+
+    <script is:inline>
+      /* Toggle between adding and removing the "responsive" class to topnav when the user clicks on the icon */
+      function openNavigation() {
+        const navigationElems = document.getElementsByClassName("navigation");
+
+        if (navigationElems.length != 1) {
+          console.warn("Couldn't find navbar");
+          return;
+        }
+
+        const x = navigationElems[0];
+        if (x.className === "navigation") {
+          x.className += " responsive";
+        } else {
+          x.className = "navigation";
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,91 @@
+---
+import type { InferGetStaticParamsType, InferGetStaticPropsType } from "astro";
+
+import Page from "../../layouts/Page.astro";
+import { getCollection } from "astro:content";
+import {
+	getLocaleFromPath,
+	type Locale,
+} from "../../i18n";
+import { groupBy } from "../../utils";
+import { getPostUrl, slugify } from "../../postTools";
+
+export async function getStaticPaths() {
+	const posts = await getCollection("blog");
+	const grouped = groupBy(posts, (post) => getLocaleFromPath(post.id)!);
+	const entries = Array.from(grouped.entries());
+	const paths = entries.map(([locale, posts]) => {
+		return {
+			params: { locale },
+			props: { posts },
+		};
+	});
+
+	return paths;
+}
+
+export type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+export type Params = InferGetStaticParamsType<typeof getStaticPaths>;
+
+const { posts } = Astro.props;
+
+const tags = new Set(posts.flatMap((post) => post.data.tags ?? []));
+const sortedTags = tags
+	.keys()
+	.toArray()
+	.toSorted((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+
+function postsWithTag(tag: string) {
+	return posts.filter((post) => post.data.tags?.includes(tag));
+}
+---
+
+<Page title="Tags">
+	<div class="tag-list">
+		{
+			sortedTags.map((tag_name) => (
+				<a href={`#${slugify(tag_name)}`} class="tag-link">
+					#{tag_name}
+				</a>
+			))
+		}
+	</div>
+	<hr />
+	<div>
+		{
+			sortedTags.map((tag_name) => {
+				return (
+					<div class="archive-group">
+						<div id={slugify(tag_name)} />
+
+						<h3 class="tag-head">
+							<small>{tag_name}</small>
+						</h3>
+						<a name={slugify(tag_name)} />
+
+						{postsWithTag(tag_name).map((post) => (
+							<article class="archive-item">
+								<a
+									href={getPostUrl(
+										post,
+										Astro.currentLocale! as Locale,
+									)}
+								>
+									{post.data.title}
+									{post.data.link ? (
+										<Fragment>
+											<span class="link-arrow">
+												{" "}
+												&rarr;
+											</span>
+										</Fragment>
+									) : null}
+								</a>
+							</article>
+						))}
+					</div>
+				);
+			})
+		}
+	</div>
+</Page>

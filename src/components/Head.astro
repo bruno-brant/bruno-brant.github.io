@@ -1,0 +1,49 @@
+---
+import { SITE_TITLE } from '../consts';
+
+interface Props {
+	title?: string;
+	description?: string;
+	lang?: string;
+	isHomePage?: boolean;
+	tagline?: string;
+}
+
+const { 
+	title = "Home", 
+	isHomePage = false,
+	tagline,
+} = Astro.props;
+
+// Determine the page title
+const pageTitle = title === "Home" || isHomePage
+	? `${SITE_TITLE}${tagline ? ` · ${tagline}` : ''}`
+	: `${title} · ${SITE_TITLE}`;
+---
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta property="og:image" content="/technology-matters.svg" />
+
+	<title>{pageTitle}</title>
+
+	<link rel="shortcut icon" href="/favicon.ico">
+	<link rel="alternate" type="application/atom+xml" title={SITE_TITLE} href="/rss.xml">
+
+	<!-- Country flags from open source project-->
+	<link rel="stylesheet" type="text/css" href="/styles/flags16-both.css" />
+	
+	<!-- Analytics script -->
+	<script is:inline>
+		if(!sessionStorage.getItem("_swa") && document.referrer.indexOf(location.protocol+"//"+location.host) !== 0) {
+			fetch("https://counter.dev/track?" + new URLSearchParams({
+				referrer: document.referrer,
+				screen: screen.width + "x" + screen.height,
+				user: "HeavyStorm",
+				utcoffset: "-3"
+			}));
+		}
+		sessionStorage.setItem("_swa", "1");
+	</script>
+</head>

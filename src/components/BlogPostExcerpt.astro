@@ -1,0 +1,95 @@
+---
+import { getRelativeLocaleUrl, type GetLocaleOptions } from "astro:i18n";
+import FormattedDate from "./FormattedDate.astro";
+import { buildTranslations, isLocale } from "../i18n";
+import { isLast } from "../utils";
+import { slugify } from "../postTools";
+
+export interface Props {
+	localeNeutralId: string;
+	title: string;
+	date: Date;
+	tags: string[];
+	categories: string[];
+	excerptHtml: string;
+}
+
+const currentLocale = Astro.currentLocale ?? "";
+
+if (!isLocale(currentLocale))
+	throw new Error(`Invalid locale: ${currentLocale}`);
+
+const getRelativeUrl = (path: string, options?: GetLocaleOptions) =>
+	getRelativeLocaleUrl(currentLocale, path, options);
+
+const { localeNeutralId, title, date, tags, categories, excerptHtml } =
+	Astro.props;
+
+const t = buildTranslations<["continueReading", "in"]>(
+	{
+		en: {
+			continueReading: "Continue reading",
+			in: " in ",
+		},
+		"pt-br": {
+			continueReading: "Continue lendo",
+			in: " em ",
+		},
+	},
+	currentLocale,
+);
+
+const postUrl = getRelativeUrl(`blog/${localeNeutralId}`);
+---
+
+<article class="post">
+	<h1 class="post-title">
+		<a href={postUrl}>
+			{title}
+		</a>
+	</h1>
+
+	<time datetime={date.toISOString()} class="post-date">
+		<FormattedDate date={date} />
+
+		{
+			(categories.length ?? 0) > 0 && (
+				<span>
+					{t.in}
+					{categories.map((category, index) => (
+						<a
+							href={`${getRelativeUrl(`/categories/#${slugify(category)}`)}`}
+						>
+							{category}
+							{isLast(categories, index) ? "" : ", "}
+						</a>
+					))}
+				</span>
+			)
+		}
+	</time>
+
+	<div class="post-excerpt" set:html={excerptHtml} />
+
+	<div style="text-align: right;">
+		<a href={postUrl} style="font-size: 75%; font-style: italic;">
+			{t.continueReading} →
+		</a>
+	</div>
+
+	<br />
+	{
+		tags.length > 0 && (
+			<div class="tag-list">
+				{tags.map((tag, index) => (
+					<span>
+						<a href={getRelativeUrl(`/tags/#${slugify(tag)}`)}>
+							#{tag}
+						</a>
+						{index < tags.length - 1 ? " " : ""}
+					</span>
+				))}
+			</div>
+		)
+	}
+</article>

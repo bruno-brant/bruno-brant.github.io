@@ -1,0 +1,168 @@
+@use "syntax";
+@use "variables";
+
+// Code blocks and syntax highlighting
+// Adapted for Astro with Shiki syntax highlighting
+
+/* Applies to all code elements */
+pre,
+code {
+    -moz-tab-size: 4;
+    tab-size: 4;
+
+    font-size: 14px;
+    font-family: variables.$code-font-family;
+    font-style: normal;
+
+    font-feature-settings: "kern" off;
+    font-kerning: none;
+    font-variant: none;
+
+    ::selection {
+        color: syntax.$code-bg;
+        background: #bdbdb3;
+    }
+
+    ::-moz-selection {
+        color: syntax.$code-bg;
+        background: #bdbdb3;
+    }
+
+    ::-webkit-selection {
+        color: syntax.$code-bg;
+        background: #bdbdb3;
+    }
+}
+
+/* Inline code (not inside pre) */
+:not(pre)>code {
+    padding: 2px 4px;
+    border-radius: 3px;
+    background-color: #e0e0e0;
+    color: variables.$midnight-code-light;
+    white-space: nowrap;
+    font-size: 85%;
+
+    @media (prefers-color-scheme: dark) {
+        background-color: #212c2d;
+        color: variables.$midnight-code-dark;
+    }
+}
+
+/* Inline code in blockquotes */
+blockquote code {
+    color: #656565;
+
+    @media (prefers-color-scheme: dark) {
+        color: #a0a0a0;
+    }
+}
+
+/* Code blocks (Astro/Shiki generates <pre> with <code> inside) */
+pre {
+    border-radius: 5px;
+    margin: 30px * 0.75 30px / 2;
+    padding: 15px 17px;
+    overflow-x: auto;
+    background-color: #f1f1ff;
+
+    @media (prefers-color-scheme: dark) {
+        background-color: #1e1e1e;
+    }
+
+    >code {
+        border: 0;
+        padding: 0;
+        background: transparent;
+        white-space: pre;
+        display: block;
+        line-height: 1.5;
+        color: inherit;
+    }
+}
+
+/* Enhanced styling for Shiki code blocks with language attribute */
+pre[class*="language-"],
+pre.astro-code {
+    background-color: syntax.$code-bg !important;
+    border: 1px solid variables.$midnight-code-light;
+    border-radius: 15px;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+    position: relative;
+
+    @media (prefers-color-scheme: dark) {
+        border: 1px solid variables.$midnight-code-dark;
+    }
+
+    code {
+        background-color: transparent !important;
+        color: #bdbdb3;
+    }
+}
+
+
+/* Hide language */
+.hide-lang+figure code::before {
+    visibility: hidden;
+}
+
+/**
+ * Language-specific settings
+ */
+
+.language-liquid {
+    .p {
+        color: #6aaf50;
+    }
+}
+
+/**
+ * ID-specific overrides
+ */
+
+#c-example+figure {
+    .kt {
+        color: #5180b3;
+    }
+}
+
+#liquid-example+figure {
+    .p {
+        color: #bdbdb3;
+    }
+}
+
+#borders-example+figure {
+    div {
+        &::before {
+            padding-left: 0.625em;
+            border-left: 1px solid #656565;
+        }
+
+        &:first-of-type::before {
+            padding-top: 0.25em;
+            border-top: 1px solid #656565;
+            border-top-left-radius: 4px;
+            border-top-right-radius: 4px;
+        }
+
+        &:last-of-type::before {
+            padding-bottom: 0.25em;
+            border-bottom: 1px solid #656565;
+            border-bottom-left-radius: 4px;
+            border-bottom-right-radius: 4px;
+        }
+    }
+}
+
+#yaml-example+figure {
+
+    .na,
+    .s {
+        color: #ab75c3;
+    }
+}
+
+.hl-1+figure .line-1 {
+    background-color: #112b47;
+}

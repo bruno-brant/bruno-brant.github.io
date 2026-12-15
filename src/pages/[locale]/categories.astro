@@ -1,0 +1,100 @@
+---
+import { getCollection } from "astro:content";
+import Page from "../../layouts/Page.astro";
+import { buildTranslations } from "../../i18n";
+import { getPostUrl, slugify } from "../../postTools";
+import type { InferGetStaticPropsType } from "astro";
+import type { CollectionEntry } from "astro:content";
+import { getLocaleFromPath } from "../../i18n";
+import type { Locale } from "../../i18n";
+
+export async function getStaticPaths() {
+	const posts = await getCollection("blog");
+
+	// Group posts by categories
+	const categoriesByLocale = new Map<
+		Locale,
+		Map<string, CollectionEntry<"blog">[]>
+	>();
+
+	posts.forEach((post) => {
+		if (!post.data.categories) {
+			console.warn(`Post ${post.id} has no categories defined.`);
+			return;
+		}
+
+		const locale = getLocaleFromPath(post.id);
+
+		if (!locale) {
+			throw new Error(`Locale not found for post: ${post.id}`);
+		}
+
+		if (!categoriesByLocale.has(locale)) {
+			categoriesByLocale.set(locale, new Map());
+		}
+
+		const postsByCategory = categoriesByLocale.get(locale)!;
+
+		post.data.categories.forEach((category) => {
+			if (!postsByCategory.has(category)) {
+				postsByCategory.set(category, [post]);
+			} else {
+				postsByCategory.get(category)!.push(post);
+			}
+		});
+	});
+
+	return Array.from(categoriesByLocale.entries()).map(
+		([locale, categories]) => ({
+			params: { locale },
+			props: { categories },
+		}),
+	);
+}
+
+export type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const t = buildTranslations<["title"]>(
+	{
+		en: { title: "Categories" },
+		"pt-br": { title: "Categorias" },
+	},
+	Astro.currentLocale,
+);
+
+const { categories } = Astro.props;
+const sortedCategoriesKeys = Array.from(categories.keys()).toSorted();
+---
+
+<Page title={t.title}>
+	<div>
+		{
+			sortedCategoriesKeys.map((category_name) => {
+				const posts = categories.get(category_name)!;
+				return (
+					<div class="archive-group">
+						<div id={`#{${slugify(category_name)}}`} />
+
+						<h3 class="category-head">
+							<small>{category_name}</small>
+						</h3>
+						<a name={`{${slugify(category_name)}}`} />
+
+						{posts.map((post) => (
+							<article class="archive-item">
+								<a
+									href={getPostUrl(post, Astro.currentLocale! as Locale)}
+								>
+									{post.data.title}
+									{post.data.link ? (
+										<span class="link-arrow"> &rarr;</span>
+									) : null}
+								</a>
+							</article>
+						))}
+					</div>
+				);
+			})
+		}
+	</div>
+</Page>
