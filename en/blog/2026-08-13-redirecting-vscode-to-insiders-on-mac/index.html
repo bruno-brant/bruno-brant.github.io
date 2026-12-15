@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta property="og:image" content="/technology-matters.svg"><title>Redirecting vscode:// on macOS · TECHNOLOGY MATTERS</title><link rel="shortcut icon" href="/favicon.ico"><link rel="alternate" type="application/atom+xml" title="TECHNOLOGY MATTERS" href="/rss.xml"><!-- Country flags from open source project--><link rel="stylesheet" type="text/css" href="/styles/flags16-both.css"><!-- Analytics script --><script>
+		if(!sessionStorage.getItem("_swa") && document.referrer.indexOf(location.protocol+"//"+location.host) !== 0) {
+			fetch("https://counter.dev/track?" + new URLSearchParams({
+				referrer: document.referrer,
+				screen: screen.width + "x" + screen.height,
+				user: "HeavyStorm",
+				utcoffset: "-3"
+			}));
+		}
+		sessionStorage.setItem("_swa", "1");
+	</script><link rel="stylesheet" href="/_astro/_slug_.C4Cg-swM.css"></head><body> <div class="container content"> <header class="masthead"> <h3 class="masthead-title"> <a href="/en/" title="Home" class="masthead-title-main"> TECHNOLOGY MATTERS </a> <br> <small>a bunch of unsorted thoughts about tech, software, etc.</small> </h3> <!-- Navigation --> <div class="navigation"> <ul id="navigation-list"> <li class> <a href="/en/">HOME</a> </li> <li class> <a href="/en/archive/">ARCHIVE</a> </li> <li> <a href="/en/tags/">TAGS</a> </li> <li> <a href="/en/categories/">CATEGORIES</a> </li> <li class> <a href="/en/about/">ABOUT</a> </li> <li id="subscribe"> <a href="/rss.xml"> <p>SUBSCRIBE</p> <svg class="svg-icon grey" style="fill: #f66a0a;"> <use xlink:href="/minima-social-icons.svg#rss"></use> </svg> </a> </li> </ul> <div style="float:right"> <a href="javascript:void(0);" class="navigation-icon" onclick="openNavigation()">&#9776;</a> </div> </div> <!-- Language selector --> <script>(function(){const pathWithoutLocale = "/blog/2026-08-13-redirecting-vscode-to-insiders-on-mac/";
+const locales = ["en","pt-br"];
+
+	document.setPreferredLanguage = function (path, locale) {
+		localStorage.setItem("preferredLanguage", locale);
+		window.location.href = `/${path}${pathWithoutLocale}`;
+	}
+})();</script> <div class="language-selector f16"> <span class="language-selector-label">read this site in: </span>  <a onclick="document.setPreferredLanguage('en', 'en'); return false;" href="#"> <img class="flag us" style="vertical-align:middle;margin-bottom:-0.0em" src="/Transparent32x32.png" alt="English"> </a>  |  <a onclick="document.setPreferredLanguage('pt-br', 'pt-br'); return false;" href="#"> <img class="flag br" style="vertical-align:middle;margin-bottom:-0.0em" src="/Transparent32x32.png" alt="English"> </a>  </div> </header> <main>  <main> <article class="post"> <h1 class="post-title">Redirecting vscode:// on macOS</h1> <time datetime="2026-07-20T00:00:00.000Z" class="post-date"> July 20, 2026  in  <a href="/categories/#customization">Customization</a>   <br> <i>Last updated on: July 20, 2026</i>  </time>  <div class="content">  <p>I’ve been using the <a href="https://code.visualstudio.com/insiders">Insiders version of vscode</a> for many, many years - while it does break sometimes, I like most of the new features that get there much earlier than on stable, and I gotta say that by now I love the green icon instead of the more serious blue one.</p>
+<p>At Uber, with macOS, we have plenty of tools that open vscode directly by using it’s URL (<code>vscode://</code>). Unfortunately, Microsoft designed Insiders to behave as a separate application, so everything - the folders it uses, the protocol, the CLI shortcut, everything is different: it’s not a drop-in replacement to vscode stable. In case of the URL, it’s <code>vscode-insiders://</code>; for the CLI, it’s <code>code-insiders</code>.</p>
+<p>Recently, I’ve been using a tool that allows me to inspect multiple worktrees that agents are working on, and that tool opens vscode by using the URL (it’s actually an SSH url, which makes it a bit worse to have to navigate manually). It got me to the point where I needed a permanent solution to this issue (before, I was working with scripts that for CLI would add the insiders suffix to the URL protocol). So I decided to simply re-register the protocol, something that is somewhat simple to do in Windows - <a href="https://stackoverflow.com/questions/80650/how-do-i-register-a-custom-url-protocol-in-windows">a register change</a>.</p>
+<p>Alas, that’s a bit more tricky in Apple-land. See, the protocol is part of the app manifest, and changing it directly invalidates the app signature, which would cause a lot of problems. Also, this would mean problems when updating the app, and insiders update once or twice a day!</p>
+<p>I’m writing this to document how I did it - sure, it was a simple Claude query, but still, I like to leave it for future reference:</p>
+<!--more-->
+<h2 id="create-a-shim-app">Create A Shim App</h2>
+<p>Instead of changing vscode bundle, we will create a shim that will redirect to the correct insiders version.</p>
+<p>To do that, we use AppleScript - completely new territory to me, but I imagine not far from vbscript:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="applescript"><code><span class="line"><span style="color:#F97583">on</span><span style="color:#79B8FF"> open location</span><span style="color:#E1E4E8"> this_URL</span></span>
+<span class="line"><span style="color:#79B8FF">    do shell script</span><span style="color:#9ECBFF"> "open "</span><span style="color:#F97583"> &#x26;</span><span style="color:#79B8FF"> quoted form</span><span style="color:#F97583"> of</span><span style="color:#E1E4E8"> (</span><span style="color:#9ECBFF">"vscode-insiders://"</span><span style="color:#F97583"> &#x26;</span><span style="color:#E1E4E8"> (</span><span style="color:#79B8FF">text</span><span style="color:#79B8FF"> 10</span><span style="color:#F97583"> thru</span><span style="color:#79B8FF"> -1</span><span style="color:#F97583"> of</span><span style="color:#E1E4E8"> this_URL))</span></span>
+<span class="line"><span style="color:#F97583">end</span><span style="color:#79B8FF"> open location</span></span></code></pre>
+<p><em>Fancy language. <code>quoted form of</code> is like I’m writing COBOL again… <code>text 10 thru -1 of</code>, heck, reads like English, huh?</em></p>
+<p>You can use the script editor. When saving, choose File Format: “Application”, and put it in the applications folder. Claude suggested naming it <code>VSCode URL Router.app</code>, which I liked.</p>
+<h2 id="2-register-the-scheme">2 Register the scheme</h2>
+<p>This section is already very mac-ky for me. PlistBuddy helps us edit Plist files, which, accordingly to Google, stores application settings. You can see from the command below that we are creating a plist file called Info.plist inside the application folder / Contents. We set a identifier - likely, because it had none after saving the app via script editor; we identify it like <code>local.vscode-url-router</code>, a name you should customize if you called your app anything else. Then we set a property called <code>CFBundleURLTypes</code> as an array of dicts, and set the first item to be <code>vscode</code> which, I guess, is the scheme for the URL that we are registering:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#E1E4E8">  SHIM</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"/Applications/VSCode URL Router.app"</span></span>
+<span class="line"><span style="color:#B392F0">  /usr/libexec/PlistBuddy</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">    -c</span><span style="color:#9ECBFF"> 'Set :CFBundleIdentifier local.vscode-url-router'</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">    -c</span><span style="color:#9ECBFF"> 'Add :CFBundleURLTypes array'</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">    -c</span><span style="color:#9ECBFF"> 'Add :CFBundleURLTypes:0 dict'</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">    -c</span><span style="color:#9ECBFF"> 'Add :CFBundleURLTypes:0:CFBundleURLName string vscode'</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">    -c</span><span style="color:#9ECBFF"> 'Add :CFBundleURLTypes:0:CFBundleURLSchemes array'</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">    -c</span><span style="color:#9ECBFF"> 'Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string vscode'</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">    "</span><span style="color:#E1E4E8">$SHIM</span><span style="color:#9ECBFF">/Contents/Info.plist"</span></span></code></pre>
+<p>Taking a peek at the plist file, I can see it’s a plain XML:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="xml"><code><span class="line"><span style="color:#E1E4E8">&#x3C;</span><span style="color:#85E89D">key</span><span style="color:#E1E4E8">>CFBundleURLTypes&#x3C;/</span><span style="color:#85E89D">key</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#E1E4E8">&#x3C;</span><span style="color:#85E89D">array</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#E1E4E8">  &#x3C;</span><span style="color:#85E89D">dict</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#E1E4E8">    &#x3C;</span><span style="color:#85E89D">key</span><span style="color:#E1E4E8">>CFBundleURLName&#x3C;/</span><span style="color:#85E89D">key</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#E1E4E8">    &#x3C;</span><span style="color:#85E89D">string</span><span style="color:#E1E4E8">>vscode&#x3C;/</span><span style="color:#85E89D">string</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#E1E4E8">    &#x3C;</span><span style="color:#85E89D">key</span><span style="color:#E1E4E8">>CFBundleURLSchemes&#x3C;/</span><span style="color:#85E89D">key</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#E1E4E8">    &#x3C;</span><span style="color:#85E89D">array</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#E1E4E8">      &#x3C;</span><span style="color:#85E89D">string</span><span style="color:#E1E4E8">>vscode&#x3C;/</span><span style="color:#85E89D">string</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#E1E4E8">    &#x3C;/</span><span style="color:#85E89D">array</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#E1E4E8">  &#x3C;/</span><span style="color:#85E89D">dict</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#E1E4E8">&#x3C;/</span><span style="color:#85E89D">array</span><span style="color:#E1E4E8">></span></span></code></pre>
+<p>I don’t know why we wouldn’t edit this file manually after creation, but I will not betray Claude instructions here. If it says use PlistBuddy, that’s what I’ll do.</p>
+<h2 id="3-code-sign-the-app">3 Code Sign The App</h2>
+<p>We’ve created a new app, so we need to sign it.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="sh"><code><span class="line"><span style="color:#B392F0">codesign</span><span style="color:#79B8FF"> --force</span><span style="color:#79B8FF"> --sign</span><span style="color:#9ECBFF"> -</span><span style="color:#9ECBFF"> "</span><span style="color:#E1E4E8">$SHIM</span><span style="color:#9ECBFF">"</span></span>
+<span class="line"></span></code></pre>
+<p>The snippet is very straightforward - just use <code>codesign</code> to sign it.</p>
+<h2 id="4-register-the-app">4 Register The App</h2>
+<p>This last step is a bit elusive - we’ve already set the app to open the protocol, sure, but the OS still doesn’t know about it. We’ve just structured the app. We leverage the <code>lsregister</code> tool to register the app, which I’m assuming will read the plist file to understand what the app does.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="sh"><code><span class="line"><span style="color:#B392F0">/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister</span><span style="color:#79B8FF"> -f</span><span style="color:#9ECBFF"> "</span><span style="color:#E1E4E8">$SHIM</span><span style="color:#9ECBFF">"</span></span></code></pre>
+<h2 id="conclusion">Conclusion</h2>
+<p>I’m looking forward to learn what else I can do with AppleScript and all other tools that come bundled in the OS. Meanwhile, this will save me writing a lot of scripts and fighting the internal tools we have here.</p>  </div> <br> <div class="tag-list">  <a href="/tags/#software">#software</a>   <a href="/tags/#tools">#tools</a>   <a href="/tags/#macos">#macOS</a>  </div> </article> <div class="PageNavigation">  <a class="next" href="/en/blog/2025-08-01-a-contrarian-view-on-battlefield-6">
+Next →
+</a> </div> <aside class="related"> <h3>Related Posts</h3> <ul class="related-posts"> <li> <a href="/blog/en/2020-10-31-happy-halloween-blog-is-back"> Happy Halloween! My blog is back! <small> <time datetime="2020-10-31T18:00:00.000Z"> October 31, 2020 </time> </small> </a> </li><li> <a href="/blog/en/2021-02-17-read-my-blog-in-portuguese"> Read my blog in portuguese or english! <small> <time datetime="2021-02-17T00:00:00.000Z"> February 17, 2021 </time> </small> </a> </li><li> <a href="/blog/en/2024-11-29-excellent-talk-on-software-complexity"> Excellent Talk On Software Complexity <small> <time datetime="2024-11-29T00:00:00.000Z"> November 29, 2024 </time> </small> </a> </li> </ul> </aside> </main>  </main> <footer class="footer"> <div class="wrapper"> <div>
+© Copyright 2026 Bruno Brant.
+<span>
+Theme based on <a href="https://github.com/essentialenemy/noir/">Noir</a>
+by <a href="https://essentialenemy.com/">Victor Johnson</a>.
+</span> </div> <div class="social-links"> <ul class="social-media-list"> <li> <a rel="me" href="https://github.com/bruno-brant" title="bruno-brant"> <svg class="svg-icon grey"> <use href="/minima-social-icons.svg#github"></use> </svg> </a> </li><li> <a rel="me" href="https://www.linkedin.com/in/brunobrant" title="brunobrant"> <svg class="svg-icon grey"> <use href="/minima-social-icons.svg#linkedin"></use> </svg> </a> </li> </ul> </div> </div> </footer> </div> <script>
+      /* Toggle between adding and removing the "responsive" class to topnav when the user clicks on the icon */
+      function openNavigation() {
+        const navigationElems = document.getElementsByClassName("navigation");
+
+        if (navigationElems.length != 1) {
+          console.warn("Couldn't find navbar");
+          return;
+        }
+
+        const x = navigationElems[0];
+        if (x.className === "navigation") {
+          x.className += " responsive";
+        } else {
+          x.className = "navigation";
+        }
+      }
+    </script> </body> </html>
