@@ -61,6 +61,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://blog.brunobrant.net/pt-br/blog/2021-03-13-parsing-code-with-sprache-part-2</loc>
+    <lastmod>2021-03-13T10:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://blog.brunobrant.net/pt-br/blog/2024-11-29-excellent-talk-on-software-complexity</loc>
     <lastmod>2024-11-29T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
@@ -79,26 +85,20 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://blog.brunobrant.net/pt-br/blog/2021-03-13-parsing-code-with-sprache-part-2</loc>
-    <lastmod>2021-03-13T10:00:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://blog.brunobrant.net/en/about</loc>
-    <lastmod>2026-12-17T13:58:24.741Z</lastmod>
+    <lastmod>2026-12-17T15:48:40.875Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://blog.brunobrant.net/pt-br/about</loc>
-    <lastmod>2026-12-17T13:58:24.741Z</lastmod>
+    <lastmod>2026-12-17T15:48:40.875Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://blog.brunobrant.net/</loc>
-    <lastmod>2026-12-17T13:58:24.741Z</lastmod>
+    <lastmod>2026-12-17T15:48:40.875Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
