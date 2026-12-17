@@ -7,20 +7,8 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://blog.brunobrant.net/en/blog/2021-02-13-parsing-code-with-sprache</loc>
-    <lastmod>2021-02-13T10:00:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://blog.brunobrant.net/en/blog/2021-02-17-read-my-blog-in-portuguese</loc>
     <lastmod>2021-02-17T00:00:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://blog.brunobrant.net/en/blog/2021-03-13-parsing-code-with-sprache-part-2</loc>
-    <lastmod>2021-03-13T10:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -37,20 +25,8 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://blog.brunobrant.net/en/blog/2026-08-13-redirecting-vscode-to-insiders-on-mac</loc>
-    <lastmod>2026-07-20T00:00:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://blog.brunobrant.net/pt-br/blog/2020-10-31-happy-halloween-blog-is-back</loc>
     <lastmod>2020-10-31T18:00:00.000Z</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://blog.brunobrant.net/pt-br/blog/2021-02-13-parsing-code-with-sprache</loc>
-    <lastmod>2021-02-13T10:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -61,8 +37,26 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://blog.brunobrant.net/pt-br/blog/2021-03-13-parsing-code-with-sprache-part-2</loc>
+    <loc>https://blog.brunobrant.net/en/blog/2021-02-13-parsing-code-with-sprache</loc>
+    <lastmod>2021-02-13T10:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://blog.brunobrant.net/pt-br/blog/2021-02-13-parsing-code-with-sprache</loc>
+    <lastmod>2021-02-13T10:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://blog.brunobrant.net/en/blog/2021-03-13-parsing-code-with-sprache-part-2</loc>
     <lastmod>2021-03-13T10:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://blog.brunobrant.net/en/blog/2026-08-13-redirecting-vscode-to-insiders-on-mac</loc>
+    <lastmod>2026-07-20T00:00:00.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -85,20 +79,26 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://blog.brunobrant.net/pt-br/blog/2021-03-13-parsing-code-with-sprache-part-2</loc>
+    <lastmod>2021-03-13T10:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://blog.brunobrant.net/en/about</loc>
-    <lastmod>2026-12-16T21:06:01.983Z</lastmod>
+    <lastmod>2026-12-17T13:58:24.741Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://blog.brunobrant.net/pt-br/about</loc>
-    <lastmod>2026-12-16T21:06:01.983Z</lastmod>
+    <lastmod>2026-12-17T13:58:24.741Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://blog.brunobrant.net/</loc>
-    <lastmod>2026-12-16T21:06:01.983Z</lastmod>
+    <lastmod>2026-12-17T13:58:24.741Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
